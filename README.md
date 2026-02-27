@@ -8,17 +8,17 @@ Individual vulnerability scanners ([govulncheck](https://go.dev/doc/security/vul
 
 ## How It Compares
 
-| Capability | govulncheck | osv-scanner | trivy | snyk | Dependabot | Renovate | **govulnfix** |
-|-----------|:-----------:|:-----------:|:-----:|:----:|:----------:|:--------:|:-------------:|
-| Multi-scanner aggregation | :x: | :x: | :x: | :x: | :x: | :x: | :white_check_mark: |
-| Cross-scanner deduplication | :x: | :x: | :x: | :x: | :x: | :x: | :white_check_mark: |
-| Go module auto-fix (local CLI) | :x: | npm/Maven only | :x: | SaaS only | PR bot | PR bot | :white_check_mark: |
-| Recursive multi-module | :x: | :white_check_mark: | :white_check_mark: | :x: | per-repo | per-repo | :white_check_mark: |
-| Groups by git root (monorepo) | :x: | :x: | :x: | :x: | :x: | :x: | :white_check_mark: |
-| Test + build verification | :x: | :x: | :x: | :x: | CI-based | CI-based | :white_check_mark: |
-| Branch/commit/push workflow | :x: | :x: | :x: | :x: | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| Zero dependencies | :white_check_mark: | :x: | :x: | :x: | n/a | n/a | :white_check_mark: |
-| Local CLI, no SaaS required | :white_check_mark: | :white_check_mark: | :white_check_mark: | needs auth | GitHub only | needs hosting | :white_check_mark: |
+| Capability | **govulnfix** | govulncheck | osv-scanner | trivy | snyk | Dependabot | Renovate |
+|-----------|:-------------:|:-----------:|:-----------:|:-----:|:----:|:----------:|:--------:|
+| Multi-scanner aggregation | :white_check_mark: | :x: | :x: | :x: | :x: | :x: | :x: |
+| Cross-scanner deduplication | :white_check_mark: | :x: | :x: | :x: | :x: | :x: | :x: |
+| Go module auto-fix (local CLI) | :white_check_mark: | :x: | npm/Maven only | :x: | SaaS only | PR bot | PR bot |
+| Recursive multi-module | :white_check_mark: | :x: | :white_check_mark: | :white_check_mark: | :x: | per-repo | per-repo |
+| Groups by git root (monorepo) | :white_check_mark: | :x: | :x: | :x: | :x: | :x: | :x: |
+| Test + build verification | :white_check_mark: | :x: | :x: | :x: | :x: | CI-based | CI-based |
+| Branch/commit/push workflow | :white_check_mark: | :x: | :x: | :x: | :x: | :white_check_mark: | :white_check_mark: |
+| Zero dependencies | :white_check_mark: | :white_check_mark: | :x: | :x: | :x: | n/a | n/a |
+| Local CLI, no SaaS required | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | needs auth | GitHub only | needs hosting |
 
 **Key differences from existing tools:**
 
