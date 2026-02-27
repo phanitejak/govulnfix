@@ -312,6 +312,116 @@ func TestParseSnyk_NonGolangLanguage(t *testing.T) {
 	}
 }
 
+func TestParseGrype(t *testing.T) {
+	data := []byte(`{
+		"matches": [{
+			"vulnerability": {
+				"id": "CVE-2025-12345",
+				"severity": "High",
+				"description": "A serious vuln",
+				"fix": {"versions": ["v0.10.0"], "state": "fixed"}
+			},
+			"relatedVulnerabilities": [
+				{"id": "GHSA-xxxx-yyyy-zzzz"}
+			],
+			"artifact": {
+				"name": "golang.org/x/crypto",
+				"version": "v0.9.0",
+				"type": "go-module",
+				"language": "go"
+			}
+		}]
+	}`)
+	vulns, err := parseGrype(data)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(vulns) != 1 {
+		t.Fatalf("expected 1, got %d", len(vulns))
+	}
+	v := vulns[0]
+	if v.ID != "CVE-2025-12345" {
+		t.Errorf("ID = %q", v.ID)
+	}
+	if v.Package != "golang.org/x/crypto" {
+		t.Errorf("Package = %q", v.Package)
+	}
+	if v.CurVersion != "v0.9.0" {
+		t.Errorf("CurVersion = %q", v.CurVersion)
+	}
+	if v.FixedVersion != "v0.10.0" {
+		t.Errorf("FixedVersion = %q", v.FixedVersion)
+	}
+	if v.Scanners[0] != "grype" {
+		t.Errorf("Scanners = %v", v.Scanners)
+	}
+	// Check aliases include both the primary ID and the related GHSA
+	aliases := make(map[string]bool)
+	for _, a := range v.Aliases {
+		aliases[a] = true
+	}
+	if !aliases["CVE-2025-12345"] || !aliases["GHSA-xxxx-yyyy-zzzz"] {
+		t.Errorf("aliases = %v", v.Aliases)
+	}
+}
+
+func TestParseGrype_SkipsNonGoModule(t *testing.T) {
+	data := []byte(`{
+		"matches": [{
+			"vulnerability": {
+				"id": "CVE-2025-99999",
+				"severity": "Medium",
+				"description": "npm vuln",
+				"fix": {"versions": ["1.2.3"], "state": "fixed"}
+			},
+			"relatedVulnerabilities": [],
+			"artifact": {
+				"name": "lodash",
+				"version": "4.0.0",
+				"type": "npm",
+				"language": "javascript"
+			}
+		}]
+	}`)
+	vulns, err := parseGrype(data)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(vulns) != 0 {
+		t.Errorf("expected 0 (non-go-module), got %d", len(vulns))
+	}
+}
+
+func TestParseGrype_NoFixAvailable(t *testing.T) {
+	data := []byte(`{
+		"matches": [{
+			"vulnerability": {
+				"id": "CVE-2025-55555",
+				"severity": "Low",
+				"description": "No fix yet",
+				"fix": {"versions": [], "state": "not-fixed"}
+			},
+			"relatedVulnerabilities": [],
+			"artifact": {
+				"name": "example.com/pkg",
+				"version": "v1.0.0",
+				"type": "go-module",
+				"language": "go"
+			}
+		}]
+	}`)
+	vulns, err := parseGrype(data)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(vulns) != 1 {
+		t.Fatalf("expected 1, got %d", len(vulns))
+	}
+	if vulns[0].FixedVersion != "" {
+		t.Errorf("FixedVersion = %q, want empty", vulns[0].FixedVersion)
+	}
+}
+
 func TestLookPath_NonExistent(t *testing.T) {
 	result := LookPath("this-binary-definitely-does-not-exist-12345")
 	if result != "" {

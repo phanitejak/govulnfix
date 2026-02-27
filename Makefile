@@ -3,7 +3,7 @@ MODULE  := github.com/phanitejak/govulnfix
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
 .PHONY: build test test-short lint clean install \
-        install-scanners install-govulncheck install-osv-scanner install-trivy install-snyk \
+        install-scanners install-govulncheck install-osv-scanner install-trivy install-grype install-snyk \
         check-scanners
 
 build:
@@ -26,7 +26,7 @@ install:
 
 # --- Scanner installation ---
 
-install-scanners: install-govulncheck install-osv-scanner install-trivy install-snyk
+install-scanners: install-govulncheck install-osv-scanner install-trivy install-grype install-snyk
 	@echo ""
 	@echo "Done. Run 'make check-scanners' to verify."
 
@@ -57,6 +57,14 @@ install-trivy:
 		exit 1; \
 	fi
 
+install-grype:
+	@echo "Installing grype..."
+	@if command -v grype >/dev/null 2>&1; then \
+		echo "  grype already installed: $$(grype version 2>&1 | head -1)"; \
+	else \
+		curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin; \
+	fi
+
 install-snyk:
 	@echo "Installing snyk..."
 	@if command -v snyk >/dev/null 2>&1; then \
@@ -79,4 +87,5 @@ check-scanners:
 	@printf "  govulncheck  "; (command -v govulncheck >/dev/null 2>&1 || test -x "$(GOBIN)/govulncheck") && echo "OK" || echo "NOT FOUND"
 	@printf "  osv-scanner  "; (command -v osv-scanner >/dev/null 2>&1 || test -x "$(GOBIN)/osv-scanner") && echo "OK" || echo "NOT FOUND"
 	@printf "  trivy        "; (command -v trivy >/dev/null 2>&1 || test -x "$(GOBIN)/trivy") && echo "OK" || echo "NOT FOUND"
+	@printf "  grype        "; (command -v grype >/dev/null 2>&1 || test -x "$(GOBIN)/grype") && echo "OK" || echo "NOT FOUND"
 	@printf "  snyk         "; (command -v snyk >/dev/null 2>&1 || test -x "$(GOBIN)/snyk") && echo "OK" || echo "NOT FOUND"
