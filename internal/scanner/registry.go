@@ -17,6 +17,7 @@ func AllScanners() []model.Scanner {
 		&govulncheckScanner{},
 		&osvScanner{},
 		&trivyScanner{},
+		&grypeScanner{},
 		&snykScanner{},
 	}
 }

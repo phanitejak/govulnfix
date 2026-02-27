@@ -47,6 +47,7 @@ Individual vulnerability scanners ([govulncheck](https://go.dev/doc/security/vul
 | [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) | `go install golang.org/x/vuln/cmd/govulncheck@latest` | No | Go Vulnerability Database |
 | [osv-scanner](https://github.com/google/osv-scanner) | `go install github.com/google/osv-scanner/cmd/osv-scanner@latest` | No | OSV (aggregates Go, NVD, GitHub Advisories) |
 | [trivy](https://aquasecurity.github.io/trivy) | `apt install trivy` / `brew install trivy` | No | NVD, GitHub Advisories, Red Hat, etc. |
+| [grype](https://github.com/anchore/grype) | `curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh \| sh` | No | NVD, GitHub Advisories, Anchore feed |
 | [snyk](https://snyk.io) | `npm install -g snyk && snyk auth` | Yes (free account) | Snyk DB (broadest commercial DB) |
 
 At least one scanner must be installed. The tool auto-detects which are available at runtime.
@@ -229,6 +230,7 @@ govulnfix/
 │   │   ├── govulncheck.go     # govulncheck adapter (NDJSON parsing)
 │   │   ├── osv.go             # osv-scanner adapter (JSON parsing)
 │   │   ├── trivy.go           # trivy adapter (JSON parsing)
+│   │   ├── grype.go           # grype adapter (JSON parsing)
 │   │   ├── snyk.go            # snyk adapter (JSON parsing)
 │   │   └── scanner_test.go
 │   ├── discover/
@@ -260,15 +262,16 @@ make clean              # Remove binary
 make install            # Install to $GOPATH/bin
 
 # Scanner installation
-make install-scanners   # Install all 4 scanners
+make install-scanners   # Install all 5 scanners
 make install-govulncheck
 make install-osv-scanner
 make install-trivy      # Auto-detects brew/apt/snap
+make install-grype      # Installs via Anchore install script
 make install-snyk       # Auto-detects npm/brew
 make check-scanners     # Show which scanners are installed
 ```
 
-`make install-trivy` detects the package manager available on your system (Homebrew, apt, snap) and uses the appropriate method. `make install-snyk` uses npm or Homebrew. Both skip installation if the tool is already present.
+`make install-trivy` detects the package manager available on your system (Homebrew, apt, snap) and uses the appropriate method. `make install-grype` uses Anchore's official install script. `make install-snyk` uses npm or Homebrew. All skip installation if the tool is already present.
 
 ## Design Decisions
 
