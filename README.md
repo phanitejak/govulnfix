@@ -230,13 +230,24 @@ govulnfix/
 ## Makefile Targets
 
 ```bash
-make build       # Build binary with stripped symbols
-make test        # Run all tests (verbose)
-make test-short  # Run all tests (quiet)
-make lint        # Run go vet
-make clean       # Remove binary
-make install     # Install to $GOPATH/bin
+# Build & test
+make build              # Build binary with stripped symbols
+make test               # Run all tests (verbose)
+make test-short         # Run all tests (quiet)
+make lint               # Run go vet
+make clean              # Remove binary
+make install            # Install to $GOPATH/bin
+
+# Scanner installation
+make install-scanners   # Install all 4 scanners
+make install-govulncheck
+make install-osv-scanner
+make install-trivy      # Auto-detects brew/apt/snap
+make install-snyk       # Auto-detects npm/brew
+make check-scanners     # Show which scanners are installed
 ```
+
+`make install-trivy` detects the package manager available on your system (Homebrew, apt, snap) and uses the appropriate method. `make install-snyk` uses npm or Homebrew. Both skip installation if the tool is already present.
 
 ## Design Decisions
 
