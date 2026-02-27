@@ -4,7 +4,28 @@ A zero-dependency Go CLI tool that aggregates multiple vulnerability scanners, d
 
 ## Why
 
-Individual vulnerability scanners (govulncheck, osv-scanner, trivy, snyk) each catch different subsets of issues. No single tool aggregates all of them, deduplicates findings, and lets you fix everything in one pass. `govulnfix` fills that gap.
+Individual vulnerability scanners ([govulncheck](https://go.dev/doc/security/vuln/), [osv-scanner](https://github.com/google/osv-scanner), [trivy](https://trivy.dev), [snyk](https://snyk.io)) each catch different subsets of issues using different vulnerability databases. No single tool aggregates all of them, deduplicates findings, and lets you fix everything in one pass with a local CLI workflow. `govulnfix` fills that gap.
+
+## How It Compares
+
+| Capability | govulncheck | osv-scanner | trivy | snyk | Dependabot | Renovate | **govulnfix** |
+|-----------|:-----------:|:-----------:|:-----:|:----:|:----------:|:--------:|:-------------:|
+| Multi-scanner aggregation | | | | | | | **yes** |
+| Cross-scanner deduplication | | | | | | | **yes** |
+| Go module auto-fix (local CLI) | | npm/Maven only | | SaaS only | PR bot | PR bot | **yes** |
+| Recursive multi-module | | yes | yes | | per-repo | per-repo | **yes** |
+| Groups by git root (monorepo) | | | | | | | **yes** |
+| Test + build verification | | | | | CI-based | CI-based | **yes** |
+| Branch/commit/push workflow | | | | | automated | automated | **yes** |
+| Zero dependencies | yes | | | | n/a | n/a | **yes** |
+| Local CLI, no SaaS required | yes | yes | yes | needs auth | GitHub only | needs hosting | **yes** |
+
+**Key differences from existing tools:**
+
+- **vs govulncheck** — govulncheck only uses the Go Vulnerability Database. It misses vulnerabilities found by NVD, GitHub Advisories, Snyk DB, and others. govulnfix runs govulncheck *alongside* other scanners and merges all findings.
+- **vs osv-scanner** — osv-scanner has experimental [guided remediation](https://google.github.io/osv-scanner/experimental/guided-remediation/), but it currently only supports npm and Maven — not Go modules.
+- **vs trivy / snyk** — these are scanners only (for Go). Neither provides a local fix-test-commit workflow for Go modules.
+- **vs Dependabot / Renovate** — these are PR bots tied to hosting platforms (GitHub, GitLab). They can't be run locally on demand, don't aggregate multiple scanners, and don't verify fixes with `go test` before committing.
 
 ## Features
 
